@@ -14,7 +14,7 @@ ASSISTANTS = (
         "description": "引导学生识别并解答高中数理化题目",
         "emoji": "📚",
         "version": "1.1.1",
-        "source": "HomeworkPrompt/v1.1.1",
+        "source": "resources/HomeworkPrompt/v1.1.1",
         "file": "homework/1.1.1/assistant.md",
     },
     {
@@ -23,7 +23,7 @@ ASSISTANTS = (
         "description": "用实战三步法引导中学生分析古代诗词",
         "emoji": "📜",
         "version": "1.1.1",
-        "source": "ShiGePrompt/v1.1.1",
+        "source": "resources/ShiGePrompt/v1.1.1",
         "file": "shige/1.1.1/assistant.md",
     },
 )

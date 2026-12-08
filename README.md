@@ -1,36 +1,38 @@
 # Stroom Prompts
 
-整合的提示词仓库合集。
+This repository preserves source prompt collections and publishes a small, curated set of assistants for Stroom. Files under `resources/` are source material; their presence does not mean they are approved or published assistants. The current official catalog contains only the two entries listed in `official_assistants/catalog.json`.
 
-## 目录结构
+## Repository layout
 
-| 文件夹 | 原仓库 | 说明 |
-| ------ | ------ | ---- |
-| `YuYongPrompt` | JohnXu22786/YuYongPrompt | 育儿提示词 |
-| `HomeworkPrompt` | JohnXu22786/HomeworkPrompt | 作业提示词 |
-| `ShiGePrompt` | JohnXu22786/ShiGePrompt | 诗歌提示词 |
-| `XianDaiWenPrompt` | JohnXu22786/XianDaiWenPrompt | 现代文提示词 |
-
-每个子文件夹保留原仓库完整提交历史。
-
-## Stroom 官方助手发布
-
-`official_assistants/catalog.json` 是 Stroom V1 助手目录。当前发布 Homework
-和 ShiGe 两个官方助手；它们的 Stroom Markdown 文件位于同目录下按助手和
-语义版本分层的路径中。原始提示词与许可证文件保留在各自来源目录，发布文件
-只增加 Stroom V1 YAML front matter，提示词正文逐字取自对应来源版本。
-
-每次发布请更新版本化 Markdown 路径，并重新生成目录。已发布的版本化文件应视为
-不可变；提示词有变更时递增语义版本并更新生成清单。目录记录发布文件完整字节的
-SHA-256，供 Stroom 下载时校验。
-
-```sh
-python3 tools/build_catalog.py       # 生成版本化文件和 catalog.json
-python3 tools/build_catalog.py --check
-python3 -m unittest discover -s tests -v
+```text
+resources/                   Preserved source collections and working material
+  HomeworkPrompt/
+  ShiGePrompt/
+  YuYongPrompt/
+  XianDaiWenPrompt/
+official_assistants/         Stroom V1 release files and catalog
+  catalog.json
+  homework/<version>/assistant.md
+  shige/<version>/assistant.md
+tools/build_catalog.py       Deterministic release-file and catalog generator
+tests/test_catalog.py        Catalog and release integrity tests
+docs/prompt-format-spec.md   Source, versioning, and release conventions
 ```
 
-将仓库发布到 HTTPS 后，Stroom 可将 `official_assistants/catalog.json` 配置为
-官方目录地址；目录中的文件路径相对于该目录 URL 所在源解析。
+The source collections retain their original languages, filenames, versions, drafts, references, and licenses. No source prompt is translated as part of migration or publication. `official_assistants/` is the Stroom-facing release layer; it is intentionally separate from source archives.
 
-Stroom V1 字段和编码规范见 [Stroom 远程助手格式说明](https://github.com/JohnXu22786/Stroom/blob/main/docs/remote-assistant-format.md)。
+## Maintain and publish
+
+1. Edit or add source material in the appropriate `resources/<collection>/` directory. Preserve its language and existing naming conventions. Use the format and promotion rules in [the prompt format specification](docs/prompt-format-spec.md) before treating a draft or unversioned file as a release candidate.
+2. For an approved official assistant release, update its explicit source, stable ID, semantic version, and versioned output path in `tools/build_catalog.py`. Do not overwrite a previously published version; publish a new versioned path.
+3. Generate and validate release artifacts, then run the focused test suite:
+
+   ```sh
+   python3 tools/build_catalog.py
+   python3 tools/build_catalog.py --check
+   python3 -m unittest discover -s tests -v
+   ```
+
+The generator prepends Stroom V1 YAML front matter to the source bytes without changing the prompt body, then records the complete output file's SHA-256 in the catalog. Keep `catalog.json` limited to assistants that have completed release review. The Stroom V1 format and field semantics are defined in [Stroom's remote assistant format](https://github.com/JohnXu22786/Stroom/blob/main/docs/remote-assistant-format.md).
+
+After hosting this repository over HTTPS, configure Stroom with the URL of `official_assistants/catalog.json`. Catalog file paths resolve relative to that catalog URL.
