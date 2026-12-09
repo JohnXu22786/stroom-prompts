@@ -7,7 +7,7 @@ This document defines how source prompt collections in this repository relate to
 - `resources/` holds preserved source collections, including published source versions, previews, drafts, research material, documentation, and licenses. A file's presence here does not imply that it is publishable or officially released.
 - `official_assistants/` holds only reviewed Stroom release files and `catalog.json`. Each catalog entry must point to one versioned Markdown release file.
 - `tools/build_catalog.py` is the source of truth for the explicit mapping from an approved source file to its Stroom ID, metadata, semantic version, and output path. Running it writes release files and the catalog deterministically.
-- `tests/` verifies the generated catalog, release metadata, version identities, file hashes, and preservation of source prompt bytes in generated bodies.
+- `tests/` verifies the generated catalog schema, release metadata, version identities, and preservation of source prompt bytes in generated bodies.
 
 The preserved collections currently live at `resources/HomeworkPrompt/`, `resources/ShiGePrompt/`, `resources/YuYongPrompt/`, and `resources/XianDaiWenPrompt/`. Keep their internal layout and content intact unless a separately approved source-content change requires otherwise.
 
@@ -23,7 +23,7 @@ The source collections use several historical filename styles. Interpret a name 
 | `source-*`, `source-<description>`, `其他课程顺带讲到的`, or other descriptive labels | Reference material, extracts, experiments, or working notes | No semantic release version is implied; not eligible until an owner selects and reviews it as a complete prompt. |
 | Unversioned or ambiguously named files | Historical source material with no reliable release version encoded in its name | Do not infer a version from directory order or content. Assign a version explicitly in the release mapping only after review. |
 
-These rules describe current names; they do not rename archived files or decide that any particular preview or draft is ready. A source is eligible only when a maintainer has selected a specific complete file, confirmed its intended audience and language, reviewed its content, and explicitly mapped it in `tools/build_catalog.py`. Material not selected in that mapping stays out of the official catalog.
+These rules describe current names; they do not rename archived files or decide that any particular preview or draft is ready. A source is eligible only when a maintainer has selected a specific complete file, confirmed its intended audience and language, reviewed its content, and explicitly mapped it in `tools/build_catalog.py`. Material not selected in that mapping stays out of the official catalog. The initial release inventory selects only the clearly finalized `resources/HomeworkPrompt/v1.1.1` and `resources/ShiGePrompt/v1.1.1` prompts. Alpha/beta variants, previews, raw reference material, working notes, and unversioned files remain archived and unpublished.
 
 Use standard `MAJOR.MINOR.PATCH` semantic versions for Stroom releases. Keep the source label unchanged. For a selected `v1.1.1` source, for example, the release version can be `1.1.1`; a `core-v1.1.2` source may be released as `1.1.2` only if that exact variant is intentionally approved. Preview names are not stable versions: review and approve the content first, then choose the next appropriate release version rather than mechanically stripping a suffix.
 
@@ -54,9 +54,9 @@ The prompt body begins immediately after the closing front matter delimiter and 
 
 ## Catalog and integrity rules
 
-`official_assistants/catalog.json` is UTF-8 JSON with a final newline and `schemaVersion: 1`. Each entry records the stable `id`, display `name`, `description`, `emoji`, semantic `version`, path relative to `official_assistants/`, `format: stroom-markdown-yaml-v1`, SHA-256, and required capability `stroom.assistant.v1`.
+`official_assistants/catalog.json` is UTF-8 JSON with a final newline and `schemaVersion: 1`. Each entry records the stable `id`, display `name`, `description`, `emoji`, semantic `version`, path relative to `official_assistants/`, `format: stroom-markdown-yaml-v1`, and required capability `stroom.assistant.v1`. Prompt-download integrity hashes are intentionally not part of this catalog or release format.
 
-The `sha256` value is the lowercase hexadecimal SHA-256 digest of the complete generated Markdown file, including front matter and body. Generate both release files and catalog together with:
+Generate all versioned release files and the catalog together with:
 
 ```sh
 python3 tools/build_catalog.py
@@ -69,4 +69,4 @@ python3 tools/build_catalog.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-Every catalog path must exist, each entry's metadata must match its file, and its digest must match the exact file bytes. Keep only actively approved Stroom releases in the catalog; source archives, drafts, previews, and unselected materials are not catalog entries.
+Every catalog path must exist, each entry's metadata must match its file, each source version must match its release version, and each generated body must match the selected source bytes exactly. Keep only actively approved Stroom releases in the catalog; source archives, drafts, previews, and unselected materials are not catalog entries. The GitHub Actions workflow checks generator freshness and runs the focused catalog tests on changes to release inputs.
