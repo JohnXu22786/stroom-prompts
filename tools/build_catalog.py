@@ -2,8 +2,8 @@
 """Build and validate Stroom V1 official assistant Markdown and catalog."""
 
 import argparse
-import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +28,38 @@ ASSISTANTS = (
     },
 )
 
+ID_PATTERN = re.compile(r"^[a-z0-9]+(?:[.-][a-z0-9]+)*$")
+VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+def validate_mapping():
+    """Reject ambiguous or inconsistent release mappings before generation."""
+    ids = set()
+    paths = set()
+    for item in ASSISTANTS:
+        required = {"id", "name", "description", "emoji", "version", "source", "file"}
+        if set(item) != required:
+            raise ValueError(f"Invalid mapping fields for {item.get('id', '<unknown>')}")
+        if not ID_PATTERN.fullmatch(item["id"]):
+            raise ValueError(f"Invalid assistant ID: {item['id']}")
+        if item["id"] in ids:
+            raise ValueError(f"Duplicate assistant ID: {item['id']}")
+        ids.add(item["id"])
+        if not VERSION_PATTERN.fullmatch(item["version"]):
+            raise ValueError(f"Invalid semantic version: {item['version']}")
+        source_version = re.search(r"(?:^|/)v?(\d+\.\d+\.\d+)$", item["source"])
+        if not source_version or source_version.group(1) != item["version"]:
+            raise ValueError(f"Source version does not match release version: {item['source']}")
+        output_path = Path(item["file"])
+        if output_path.is_absolute() or ".." in output_path.parts:
+            raise ValueError(f"Release path must stay under official_assistants: {item['file']}")
+        if output_path in paths:
+            raise ValueError(f"Duplicate release path: {item['file']}")
+        paths.add(output_path)
+        source_path = ROOT / item["source"]
+        if not source_path.is_file():
+            raise ValueError(f"Missing source prompt: {item['source']}")
+
 
 def markdown_bytes(item):
     body = (ROOT / item["source"]).read_bytes()
@@ -47,6 +79,7 @@ def markdown_bytes(item):
 
 
 def outputs():
+    validate_mapping()
     files = {}
     catalog_entries = []
     for item in ASSISTANTS:
@@ -62,7 +95,6 @@ def outputs():
                 "version": item["version"],
                 "file": item["file"],
                 "format": "stroom-markdown-yaml-v1",
-                "sha256": hashlib.sha256(content).hexdigest(),
                 "requiresCapabilities": ["stroom.assistant.v1"],
             }
         )

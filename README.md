@@ -33,6 +33,6 @@ The source collections retain their original languages, filenames, versions, dra
    python3 -m unittest discover -s tests -v
    ```
 
-The generator prepends Stroom V1 YAML front matter to the source bytes without changing the prompt body, then records the complete output file's SHA-256 in the catalog. Keep `catalog.json` limited to assistants that have completed release review. The Stroom V1 format and field semantics are defined in [Stroom's remote assistant format](https://github.com/JohnXu22786/Stroom/blob/main/docs/remote-assistant-format.md).
+The generator prepends Stroom V1 YAML front matter to the source bytes without changing the prompt body. The catalog contains release metadata and paths; it does not contain prompt hashes. Keep `catalog.json` limited to assistants that have completed release review. The Stroom V1 format and field semantics are defined in [Stroom's remote assistant format](https://github.com/JohnXu22786/Stroom/blob/main/docs/remote-assistant-format.md).
 
-After hosting this repository over HTTPS, configure Stroom with the URL of `official_assistants/catalog.json`. Catalog file paths resolve relative to that catalog URL.
+Configure Stroom with the stable catalog URL `https://raw.githubusercontent.com/JohnXu22786/stroom-prompts/main/official_assistants/catalog.json`. Catalog file paths resolve relative to that catalog URL.
